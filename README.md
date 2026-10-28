@@ -181,7 +181,6 @@ Set `"auto_update": false` to disable this check. Development runs started with 
 Go `1.27.1` or newer is required.
 
 ```powershell
-go test ./...
 go vet ./...
 go build -o TwitchKickPointsMiner.exe .
 ```

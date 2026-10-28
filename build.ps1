@@ -1,28 +1,8 @@
 # Builds Windows, Linux, and macOS binaries with size optimizations into ./dist.
-param(
-    [string]$SigningCertificateThumbprint,
-    [ValidateSet('CurrentUser', 'LocalMachine')]
-    [string]$SigningCertificateStore = 'CurrentUser',
-    [string]$SignToolPath,
-    [uri]$TimestampServer = 'http://timestamp.digicert.com'
-)
-
 $ErrorActionPreference = "Stop"
 
 $repoRoot = $PSScriptRoot
 Set-Location $repoRoot
-
-$signingParameters = @{
-    CertificateThumbprint = $SigningCertificateThumbprint
-    CertificateStore = $SigningCertificateStore
-    TimestampServer = $TimestampServer
-}
-if ($SignToolPath) {
-    $signingParameters.SignToolPath = $SignToolPath
-}
-if ($SigningCertificateThumbprint) {
-    & (Join-Path $repoRoot 'sign.ps1') @signingParameters -CheckOnly
-}
 
 $dist = Join-Path $repoRoot "dist"
 New-Item -ItemType Directory -Force -Path $dist | Out-Null
@@ -87,13 +67,6 @@ finally {
     $env:GOOS = $originalEnv.GOOS
     $env:GOARCH = $originalEnv.GOARCH
     $env:CGO_ENABLED = $originalEnv.CGO_ENABLED
-}
-
-if ($SigningCertificateThumbprint) {
-    & (Join-Path $repoRoot 'sign.ps1') @signingParameters
-}
-else {
-    Write-Host 'Windows executables are unsigned. Supply -SigningCertificateThumbprint to sign a release.'
 }
 
 Write-Host "Builds complete -> $dist"
